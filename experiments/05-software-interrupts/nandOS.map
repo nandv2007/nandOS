@@ -1,0 +1,59 @@
+
+There are no discarded input sections
+
+Memory Configuration
+
+Name             Origin             Length             Attributes
+*default*        0x00000000         0xffffffff
+
+Linker script and memory map
+
+                0x00007c00                        . = 0x7c00
+
+.boot           0x00007c00      0x200
+ boot.o(.text)
+ .text          0x00007c00      0x200 boot.o
+                0x00007c00                _start
+                0x00007e00                        . = 0x7e00
+
+.text           0x00007e00      0x235
+ *(.text)
+ .text          0x00007e00      0x224 kernel.o
+                0x00007e00                print_string
+                0x00007e78                set_idt_gate
+                0x00007ee2                init_idt
+                0x00007f7c                c_sys_handler
+                0x00007f93                kernel_main
+ *(.text.*)
+ .text.syscalls
+                0x00008024       0x11 boot.o
+                0x00008024                load_idt
+                0x0000802c                syscall_isr_stub
+
+.rodata         0x00008038       0xbc
+ *(.rodata)
+ .rodata        0x00008038       0xbc kernel.o
+
+.data           0x000080f4        0x0
+ *(.data)
+ .data          0x000080f4        0x0 boot.o
+ .data          0x000080f4        0x0 kernel.o
+
+.bss            0x00008100      0x806
+ *(COMMON)
+ *(.bss)
+ .bss           0x00008100        0x0 boot.o
+ .bss           0x00008100      0x806 kernel.o
+                0x00008100                idt
+                0x00008900                idt_p
+LOAD boot.o
+LOAD kernel.o
+OUTPUT(nandOS.bin binary)
+
+.comment        0x00000000       0x27
+ .comment       0x00000000       0x27 kernel.o
+
+.note.GNU-stack
+                0x00000000        0x0
+ .note.GNU-stack
+                0x00000000        0x0 kernel.o
