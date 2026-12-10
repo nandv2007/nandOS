@@ -1,0 +1,85 @@
+
+Merging object attributes
+
+
+There are no discarded input sections
+
+Memory Configuration
+
+Name             Origin             Length             Attributes
+*default*        0x00000000         0xffffffff
+
+Linker script and memory map
+
+                0x00007c00                        . = 0x7c00
+
+.boot           0x00007c00      0x200
+ boot.o(.boot)
+ .boot          0x00007c00      0x200 boot.o
+                0x00007c00                _start
+                0x00007e00                        . = 0x7e00
+
+.text           0x00007e00      0x59d
+ *(.text*)
+ .text          0x00007e00        0x0 boot.o
+ .text          0x00007e00      0x591 kernel.o
+                0x00007e00                print_string
+                0x00007e6d                print_number
+                0x00007f1a                init_process_table
+                0x00007fc6                sys_fork
+                0x00008102                set_idt_gate
+                0x0000814e                init_idt
+                0x000081d7                syscall_handler
+                0x00008201                kernel_main
+ .text          0x00008391        0xc isr.o
+                0x00008391                isr80_stub
+
+.iplt           0x0000839d        0x0
+ .iplt          0x0000839d        0x0 boot.o
+
+.rodata         0x000083a0      0x15f
+ *(.rodata*)
+ .rodata        0x000083a0      0x15f kernel.o
+
+.rel.dyn        0x00008500        0x0
+ .rel.got       0x00008500        0x0 boot.o
+ .rel.iplt      0x00008500        0x0 boot.o
+
+.data           0x000084ff        0x0
+ *(.data*)
+ .data          0x000084ff        0x0 boot.o
+ .data          0x000084ff        0x0 kernel.o
+ .data          0x000084ff        0x0 isr.o
+
+.got            0x00008500        0x0
+ .got           0x00008500        0x0 boot.o
+
+.got.plt        0x00008500        0x0
+ .got.plt       0x00008500        0x0 boot.o
+
+.igot.plt       0x00008500        0x0
+ .igot.plt      0x00008500        0x0 boot.o
+
+.bss            0x00008500     0x4a86
+ *(COMMON)
+ *(.bss*)
+ .bss           0x00008500        0x0 boot.o
+ .bss           0x00008500     0x4a86 kernel.o
+                0x00008500                process_table
+                0x0000c760                current_pid
+                0x0000c780                idt
+                0x0000cf80                idt_ptr
+ .bss           0x0000cf86        0x0 isr.o
+LOAD boot.o
+LOAD kernel.o
+LOAD isr.o
+OUTPUT(nandOS_fork.elf elf32-i386)
+
+.comment        0x00000000       0x26
+ .comment       0x00000000       0x26 kernel.o
+                                 0x27 (size before relaxing)
+
+.note.GNU-stack
+                0x00000000        0x0
+ .note.GNU-stack
+                0x00000000        0x0 kernel.o
