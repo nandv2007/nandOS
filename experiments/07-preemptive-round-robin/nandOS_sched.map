@@ -1,0 +1,88 @@
+
+Merging object attributes
+
+
+There are no discarded input sections
+
+Memory Configuration
+
+Name             Origin             Length             Attributes
+*default*        0x00000000         0xffffffff
+
+Linker script and memory map
+
+                0x00007c00                        . = 0x7c00
+
+.boot           0x00007c00      0x200
+ boot.o(.boot)
+ .boot          0x00007c00      0x200 boot.o
+                0x00007c00                _start
+                0x00007e00                        . = 0x7e00
+
+.text           0x00007e00      0x589
+ *(.text*)
+ .text          0x00007e00        0x0 boot.o
+ .text          0x00007e00       0x55 scheduler.o
+                0x00007e00                irq0_timer_entry
+ .text          0x00007e55      0x534 kernel.o
+                0x00007e89                print_string
+                0x00007ee5                set_idt_gate
+                0x00007f3a                init_idt
+                0x00007fbf                init_pic
+                0x0000807a                init_pit
+                0x000080bb                create_process
+                0x00008192                schedule_round_robin
+                0x00008242                process_a
+                0x00008282                process_b
+                0x000082c2                kernel_main
+
+.iplt           0x00008389        0x0
+ .iplt          0x00008389        0x0 boot.o
+
+.rodata         0x0000838c       0x67
+ *(.rodata*)
+ .rodata        0x0000838c       0x67 kernel.o
+
+.rel.dyn        0x000083f4        0x0
+ .rel.got       0x000083f4        0x0 boot.o
+ .rel.iplt      0x000083f4        0x0 boot.o
+
+.data           0x000083f3        0x0
+ *(.data*)
+ .data          0x000083f3        0x0 boot.o
+ .data          0x000083f3        0x0 scheduler.o
+ .data          0x000083f3        0x0 kernel.o
+
+.got            0x000083f4        0x0
+ .got           0x000083f4        0x0 boot.o
+
+.got.plt        0x000083f4        0x0
+ .got.plt       0x000083f4        0x0 boot.o
+
+.igot.plt       0x000083f4        0x0
+ .igot.plt      0x000083f4        0x0 boot.o
+
+.bss            0x00008400     0x4846
+ *(COMMON)
+ *(.bss*)
+ .bss           0x00008400        0x0 boot.o
+ .bss           0x00008400        0x0 scheduler.o
+ .bss           0x00008400     0x4846 kernel.o
+                0x00008400                process_table
+                0x0000c430                current_process
+                0x0000c434                timer_ticks
+                0x0000c440                idt
+                0x0000cc40                idtr
+LOAD boot.o
+LOAD scheduler.o
+LOAD kernel.o
+OUTPUT(nandOS_sched.elf elf32-i386)
+
+.comment        0x00000000       0x26
+ .comment       0x00000000       0x26 kernel.o
+                                 0x27 (size before relaxing)
+
+.note.GNU-stack
+                0x00000000        0x0
+ .note.GNU-stack
+                0x00000000        0x0 kernel.o
